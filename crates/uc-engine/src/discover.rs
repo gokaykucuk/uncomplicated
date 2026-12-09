@@ -12,6 +12,7 @@ use crate::config::Config;
 pub enum FileLang {
     Js,
     Go,
+    Rust,
     Css,
     /// Dockerfiles, YAML (Kubernetes, GitHub Actions) and Terraform.
     Infra(uc_infra::Kind),
@@ -22,14 +23,15 @@ pub enum FileLang {
 }
 
 impl FileLang {
-    /// JS/TS and Go: the languages with full analysis (metrics, duplication, coverage).
+    /// JS/TS, Go and Rust: the languages with full analysis (metrics, duplication, coverage).
     pub fn is_code(self) -> bool {
-        matches!(self, Self::Js | Self::Go)
+        matches!(self, Self::Js | Self::Go | Self::Rust)
     }
 }
 
 /// Lockfiles read by dependency scanning.
-pub const LOCKFILES: &[&str] = &["package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "go.mod"];
+pub const LOCKFILES: &[&str] =
+    &["package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "go.mod", "Cargo.lock"];
 
 /// Extensions of configuration, script and key files scanned for secrets (besides every analyzed
 /// language).
@@ -41,7 +43,7 @@ const TEXT_EXTS: &[&str] = &[
 /// Source files of languages `unc` doesn't analyze: scanned for secrets only with
 /// `[secrets] other_languages = true` (reading them all costs more than the scan itself).
 pub const SOURCE_EXTS: &[&str] = &[
-    "py", "rb", "php", "java", "kt", "kts", "scala", "cs", "swift", "rs", "c", "cc", "cpp", "h", "hpp", "sql", "gradle",
+    "py", "rb", "php", "java", "kt", "kts", "scala", "cs", "swift", "c", "cc", "cpp", "h", "hpp", "sql", "gradle",
     "erb",
 ];
 
@@ -99,6 +101,7 @@ pub fn lang_of(path: &str) -> Option<FileLang> {
             return Some(FileLang::Js);
         }
         Some("go") => return Some(FileLang::Go),
+        Some("rs") => return Some(FileLang::Rust),
         _ => {}
     }
     if uc_css::is_css_path(name) {
@@ -162,6 +165,10 @@ pub fn discover(root: &Path, paths: &[PathBuf], cfg: &Config) -> Result<Vec<Sour
                     return WalkState::Skip;
                 }
                 if !rel_s.is_empty() && excl.is_match(format!("{rel_s}/x")) {
+                    return WalkState::Skip;
+                }
+                // Cargo's build directory (it holds generated code and copies of dependencies).
+                if name == "target" && path.join("CACHEDIR.TAG").is_file() {
                     return WalkState::Skip;
                 }
                 return WalkState::Continue;

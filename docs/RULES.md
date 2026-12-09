@@ -7,6 +7,7 @@ in the default `sonar-way` profile; enable others with `[rules]` or `--profile a
 |---|---|---|
 | [JavaScript / TypeScript](#javascript--typescript) | 567 | 467 |
 | [Go](#go) | 102 | 72 |
+| [Rust](#rust) | 94 | 86 |
 | [Secrets](#secrets) | 21 | 21 |
 | [Dockerfile](#dockerfile) | 15 | 14 |
 | [Kubernetes](#kubernetes) | 11 | 10 |
@@ -697,6 +698,107 @@ sonar-go keys (`S*`) and extra rules (`UG*`) modeled on go vet, staticcheck and 
 | `go:UG1063` | Vulnerability | Major | ✓ | HTTP request redirections should not be open to forging attacks |
 | `go:UG1064` | Vulnerability | Critical | ✓ | Server-side requests should not be vulnerable to forging attacks |
 | `go:UG1065` | Vulnerability | Critical | ✓ | Endpoints should not be vulnerable to reflected cross-site scripting attacks |
+
+## Rust
+
+sonar-rust keys (`S*`, Clippy lints checked on the syntax tree; import Clippy reports for the rest) and extra security rules (`UR*`).
+
+| Key | Type | Severity | Default | Title |
+|---|---|---|---|---|
+| `rust:S106` | Code smell | Major |  | Standard outputs should not be used directly to log anything |
+| `rust:S107` | Code smell | Major | ✓ | Functions should not have too many parameters |
+| `rust:S126` | Code smell | Critical |  | "if ... else if" constructs should end with "else" clauses |
+| `rust:S905` | Bug | Major | ✓ | Non-empty statements should change control flow or have at least one side-effect |
+| `rust:S920` | Code smell | Minor |  | Match expression conditions should not have boolean type |
+| `rust:S1116` | Code smell | Minor | ✓ | Empty statements should be removed |
+| `rust:S1488` | Code smell | Minor | ✓ | Local variables should not be declared and then immediately returned |
+| `rust:S1612` | Code smell | Minor |  | Closures should be replaced with function pointers |
+| `rust:S1656` | Bug | Major | ✓ | Variables should not be self-assigned |
+| `rust:S1751` | Bug | Major | ✓ | Loops with at most one iteration should be refactored |
+| `rust:S1764` | Bug | Major | ✓ | Identical expressions should not be used on both sides of a binary operator |
+| `rust:S1858` | Code smell | Minor | ✓ | "to_string()" should never be called on a String value |
+| `rust:S1862` | Bug | Major | ✓ | Related "if/else if" statements should not have the same condition |
+| `rust:S2148` | Code smell | Minor |  | Underscores should be used to make large numbers readable |
+| `rust:S2185` | Code smell | Major | ✓ | Erasing mathematical operations should not be performed |
+| `rust:S2193` | Bug | Minor | ✓ | "while" loop counters should not have floating type |
+| `rust:S2198` | Code smell | Critical | ✓ | Unnecessary mathematical comparisons should not be made |
+| `rust:S2208` | Code smell | Critical | ✓ | Wildcard imports should not be used |
+| `rust:S2260` | Code smell | Major |  | Rust source files should not have syntax errors |
+| `rust:S2437` | Code smell | Blocker | ✓ | Unnecessary bit operations should not be performed |
+| `rust:S2479` | Code smell | Critical | ✓ | Invisible Unicode characters should not be used |
+| `rust:S2589` | Code smell | Major | ✓ | Boolean expressions should not be gratuitous |
+| `rust:S3498` | Code smell | Minor | ✓ | Field init shorthand should be used |
+| `rust:S3723` | Code smell | Major | ✓ | Array elements should be separated by commas |
+| `rust:S3776` | Code smell | Critical | ✓ | Cognitive Complexity of functions should not be too high |
+| `rust:S3807` | Bug | Critical | ✓ | Null pointers should not be passed to functions expecting non-null arguments |
+| `rust:S4275` | Bug | Critical | ✓ | Getters should access the expected fields |
+| `rust:S4325` | Code smell | Minor | ✓ | Redundant casts should be avoided |
+| `rust:S4962` | Code smell | Critical | ✓ | "std::ptr::null" should be used to denote the null pointer |
+| `rust:S5856` | Bug | Critical | ✓ | Regular expressions should be syntactically valid |
+| `rust:S6164` | Code smell | Major | ✓ | Mathematical constants should not be hardcoded |
+| `rust:S6466` | Bug | Critical | ✓ | Accessing an array element should not trigger a panic |
+| `rust:S6913` | Bug | Major | ✓ | Clamping values with `cmp::min` and `cmp::max` should use correct ranges |
+| `rust:S7089` | Code smell | Major | ✓ | Inline vector literals should be preferred to chains of insertions |
+| `rust:S7200` | Bug | Major | ✓ | Avoid resizing a vector to zero using `vec.resize(0, value)` |
+| `rust:S7411` | Code smell | Major |  | Shared code in all branches should be extracted |
+| `rust:S7412` | Code smell | Major | ✓ | Pointer arithmetic should not be performed on zero-sized types |
+| `rust:S7413` | Bug | Critical | ✓ | Await should be used for awaitable returns in async blocks and functions |
+| `rust:S7414` | Bug | Major | ✓ | Avoid transmutes that can never be correct |
+| `rust:S7415` | Bug | Major | ✓ | Immutable variables should not be used in while loop conditions |
+| `rust:S7417` | Bug | Critical | ✓ | Manual PartialOrd implementation should be avoided when Ord is derived |
+| `rust:S7418` | Bug | Major | ✓ | Lint attributes should not be used on crate imports |
+| `rust:S7419` | Bug | Major | ✓ | I/O buffers should be processed entirely |
+| `rust:S7420` | Bug | Major | ✓ | Collections should not be transmuted to different types |
+| `rust:S7421` | Bug | Critical | ✓ | Closures of `type Fn(...) -> Ord` should not return the unit type |
+| `rust:S7422` | Bug | Major | ✓ | Unit values should not be hashed |
+| `rust:S7423` | Bug | Major | ✓ | Unit values should not be compared |
+| `rust:S7424` | Bug | Critical | ✓ | Avoid manual PartialEq implementation with a derived Hash |
+| `rust:S7425` | Bug | Major | ✓ | `MaybeUninit::uninit().assume_init()` should not be used |
+| `rust:S7426` | Bug | Critical | ✓ | C-like enums should not have unportable variants |
+| `rust:S7427` | Bug | Major | ✓ | Null pointers should not be transmuted |
+| `rust:S7428` | Bug | Blocker | ✓ | Case mismatches in pattern arms of match expressions should be avoided |
+| `rust:S7429` | Bug | Major | ✓ | Null function pointers should not be created through `transmute` |
+| `rust:S7430` | Bug | Major | ✓ | `splitn` should not be used with a limit of 0 or 1 |
+| `rust:S7431` | Bug | Major | ✓ | `size_of::<T>` should not be used to count elements of type `T` |
+| `rust:S7432` | Bug | Major | ✓ | Reversed ranges and slices should not be empty |
+| `rust:S7433` | Bug | Blocker | ✓ | Raw pointers should not be casted to slices with differently sized elements |
+| `rust:S7436` | Bug | Major | ✓ | Redundant comparisons should be removed |
+| `rust:S7437` | Bug | Blocker | ✓ | Variables should be swapped using `std::mem::swap` |
+| `rust:S7438` | Bug | Blocker | ✓ | Incompatible bit masks should not be used in comparisons |
+| `rust:S7439` | Bug | Critical | ✓ | Comparisons with overlapping ranges that are always false should not be made |
+| `rust:S7440` | Bug | Major | ✓ | Formatting trait implementations should not be recursive |
+| `rust:S7441` | Bug | Major | ✓ | Lines read from the standard input should be trimmed |
+| `rust:S7442` | Bug | Major | ✓ | `unwrap()` should only be used when there is a value to unwrap |
+| `rust:S7443` | Bug | Critical | ✓ | Calls to `std::mem::transmute` should not be evaluated eagerly |
+| `rust:S7444` | Bug | Major | ✓ | `checked_add` and `overflowing_add` should be used to prevent overflows |
+| `rust:S7445` | Bug | Major | ✓ | `env!` should be preferred over `option_env!` |
+| `rust:S7446` | Bug | Major | ✓ | Functions expecting raw pointer arguments should be marked as unsafe |
+| `rust:S7447` | Bug | Major | ✓ | File open options should be consistent |
+| `rust:S7448` | Bug | Major | ✓ | Unix file permissions should be set with octal values |
+| `rust:S7449` | Bug | Critical | ✓ | The `#[inline]` attribute should not be used on trait methods without implementation |
+| `rust:S7450` | Bug | Major | ✓ | Synchronization locks should not be dropped immediately after acquisition |
+| `rust:S7451` | Bug | Major | ✓ | Remainder operations with `1` or `-1` should be avoided |
+| `rust:S7453` | Bug | Major | ✓ | Functions should not return mutable references from immutable parameters |
+| `rust:S7454` | Bug | Major | ✓ | Numeric literal suffixes should not be mistyped |
+| `rust:S7455` | Bug | Major | ✓ | The return value of `next` should not be looped over |
+| `rust:S7456` | Bug | Major | ✓ | `skip(0)` should not be used on iterators |
+| `rust:S7457` | Bug | Blocker | ✓ | Calls to `step_by` that always panic should not be made |
+| `rust:S7458` | Bug | Major | ✓ | Inherent shadowing definitions of to_string should be avoided |
+| `rust:S7459` | Bug | Major | ✓ | `set_len` should not be called on uninitialized vectors |
+| `rust:S7460` | Bug | Major | ✓ | Serde `visit_str` method should be implemented when `visit_string` is implemented |
+| `rust:S7461` | Bug | Critical | ✓ | Conflicting `Borrow` and `Hash` implementations should be avoided |
+| `rust:S7462` | Bug | Major | ✓ | `mem::uninitialized` and `mem::zeroed()` should not be used to replace values |
+| `rust:S7463` | Bug | Major | ✓ | `saturating_sub` should be used to avoid subtraction underflow |
+| `rust:S7464` | Bug | Major | ✓ | Infinite iterators should be finished off with a terminating operation |
+| `rust:UR1001` | Vulnerability | Critical |  | Weak hash functions MD5 and SHA-1 should not be used |
+| `rust:UR1002` | Vulnerability | Critical | ✓ | Broken ciphers DES, 3DES and RC4 should not be used |
+| `rust:UR1003` | Vulnerability | Critical | ✓ | TLS certificate verification should not be disabled |
+| `rust:UR1060` | Vulnerability | Blocker | ✓ | Database queries should not be vulnerable to injection attacks |
+| `rust:UR1061` | Vulnerability | Blocker | ✓ | OS commands should not be vulnerable to command injection attacks |
+| `rust:UR1062` | Vulnerability | Critical | ✓ | I/O function calls should not be vulnerable to path injection attacks |
+| `rust:UR1063` | Vulnerability | Major | ✓ | HTTP request redirections should not be open to forging attacks |
+| `rust:UR1064` | Vulnerability | Critical | ✓ | Server-side requests should not be vulnerable to forging attacks |
+| `rust:UR1065` | Vulnerability | Critical | ✓ | Endpoints should not be vulnerable to reflected cross-site scripting attacks |
 
 ## Secrets
 

@@ -26,7 +26,7 @@ The toolchain is pinned in `rust-toolchain.toml`.
 ## Where things are
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the pipeline and crates, and the rule
-authoring guides for [JS/TS](docs/RULE_AUTHORING.md) and [Go](docs/GO_RULE_AUTHORING.md).
+authoring guides for [JS/TS](docs/RULE_AUTHORING.md), [Go](docs/GO_RULE_AUTHORING.md) and [Rust](docs/RUST_RULE_AUTHORING.md).
 
 A rule change comes with tests: compliant and noncompliant cases next to the rule. Before
 proposing a new rule, run it on a few real projects and look at every issue it raises.

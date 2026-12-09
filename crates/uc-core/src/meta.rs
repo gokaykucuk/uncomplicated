@@ -66,6 +66,8 @@ pub enum Lang {
     Ts,
     #[serde(rename = "go")]
     Go,
+    #[serde(rename = "rust")]
+    Rust,
     #[serde(rename = "css")]
     Css,
     #[serde(rename = "docker")]
@@ -86,6 +88,7 @@ impl Lang {
             Self::Js => "js",
             Self::Ts => "ts",
             Self::Go => "go",
+            Self::Rust => "rust",
             Self::Css => "css",
             Self::Docker => "docker",
             Self::Yaml => "yaml",
@@ -104,6 +107,8 @@ pub enum Repo {
     Js,
     /// Go (sonar-go keys plus `UG*`).
     Go,
+    /// Rust (sonar-rust keys plus `UR*`).
+    Rust,
     /// Hard-coded secrets in any file (`SEC*`).
     Secrets,
     /// Dockerfiles (`DKR*`).
@@ -121,9 +126,10 @@ pub enum Repo {
 }
 
 impl Repo {
-    pub const ALL: [Repo; 9] = [
+    pub const ALL: [Repo; 10] = [
         Repo::Js,
         Repo::Go,
+        Repo::Rust,
         Repo::Secrets,
         Repo::Docker,
         Repo::Kubernetes,
@@ -137,6 +143,7 @@ impl Repo {
         match self {
             Self::Js => "js",
             Self::Go => "go",
+            Self::Rust => "rust",
             Self::Secrets => "secrets",
             Self::Docker => "docker",
             Self::Kubernetes => "kubernetes",
@@ -152,6 +159,7 @@ impl Repo {
         Some(match s {
             "js" | "javascript" | "typescript" | "ts" => Self::Js,
             "go" => Self::Go,
+            "rust" | "rs" => Self::Rust,
             "secrets" => Self::Secrets,
             "docker" => Self::Docker,
             "kubernetes" | "k8s" => Self::Kubernetes,
@@ -169,6 +177,7 @@ impl Repo {
         let lang = match self {
             Self::Js => "javascript",
             Self::Go => "go",
+            Self::Rust => "rust",
             Self::Css => "css",
             _ => return None,
         };
@@ -276,6 +285,8 @@ const FILES: &[(Repo, &str)] = &[
     (Repo::Js, include_str!("../../../catalog/js_extra.json")),
     (Repo::Go, include_str!("../../../catalog/go.json")),
     (Repo::Go, include_str!("../../../catalog/go_extra.json")),
+    (Repo::Rust, include_str!("../../../catalog/rust.json")),
+    (Repo::Rust, include_str!("../../../catalog/rust_extra.json")),
     (Repo::Secrets, include_str!("../../../catalog/secrets.json")),
     (Repo::Docker, include_str!("../../../catalog/docker.json")),
     (Repo::Kubernetes, include_str!("../../../catalog/kubernetes.json")),
@@ -322,5 +333,9 @@ impl Catalog {
 
     pub fn go(&self) -> impl Iterator<Item = &RuleMeta> {
         self.repo(Repo::Go)
+    }
+
+    pub fn rust(&self) -> impl Iterator<Item = &RuleMeta> {
+        self.repo(Repo::Rust)
     }
 }

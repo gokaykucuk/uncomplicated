@@ -11,6 +11,9 @@ struct ProfileData {
     name: String,
     js: Vec<String>,
     go: Vec<String>,
+    /// Rust rules; profiles without the list use sonar-rust's Sonar way.
+    #[serde(default)]
+    rust: Option<Vec<String>>,
     /// Rule parameters reproducing older rule behaviour (JS rules).
     #[serde(default)]
     params: rustc_hash::FxHashMap<String, serde_json::Map<String, serde_json::Value>>,
@@ -19,15 +22,20 @@ struct ProfileData {
 pub struct Pinned {
     js: FxHashSet<String>,
     go: FxHashSet<String>,
+    rust: Option<FxHashSet<String>>,
     pub params: rustc_hash::FxHashMap<String, serde_json::Map<String, serde_json::Value>>,
 }
 
 impl Pinned {
     pub fn contains(&self, m: &RuleMeta) -> bool {
-        // Pinned profiles reproduce a SonarQube server exactly: only its JS/TS and Go rules.
+        // Pinned profiles reproduce a SonarQube server exactly: only its JS/TS, Go and Rust rules.
         match m.repo {
             Repo::Js => self.js.contains(&m.key),
             Repo::Go => self.go.contains(&m.key),
+            Repo::Rust => match &self.rust {
+                Some(r) => r.contains(&m.key),
+                None => m.sonar_way && !m.key.starts_with("UR"),
+            },
             _ => false,
         }
     }
@@ -50,5 +58,10 @@ pub fn pinned(name: &str) -> Result<Option<Pinned>, String> {
         return Err(format!("unknown profile {name:?} (known: sonar-way, all, none, {})", known.join(", ")));
     };
     let d: ProfileData = serde_json::from_str(data).map_err(|e| e.to_string())?;
-    Ok(Some(Pinned { js: d.js.into_iter().collect(), go: d.go.into_iter().collect(), params: d.params }))
+    Ok(Some(Pinned {
+        js: d.js.into_iter().collect(),
+        go: d.go.into_iter().collect(),
+        rust: d.rust.map(|r| r.into_iter().collect()),
+        params: d.params,
+    }))
 }

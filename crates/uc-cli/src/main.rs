@@ -1,4 +1,4 @@
-//! `unc` — fast static analysis for JavaScript, TypeScript and Go, with SonarQube-compatible
+//! `unc` — fast static analysis for JavaScript, TypeScript, Go and Rust, with SonarQube-compatible
 //! rules, metrics and quality gates.
 
 use std::io::{IsTerminal, Write};
@@ -15,7 +15,11 @@ use uc_engine::report::{Filter, Format};
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 #[derive(Parser)]
-#[command(name = "unc", version, about = "Fast static analysis for JS/TS and Go (SonarQube-compatible rules and quality gates)")]
+#[command(
+    name = "unc",
+    version,
+    about = "Fast static analysis for JS/TS, Go and Rust (SonarQube-compatible rules and quality gates)"
+)]
 struct Cli {
     #[command(subcommand)]
     cmd: Cmd,
@@ -41,7 +45,7 @@ enum Cmd {
 
 #[derive(Subcommand)]
 enum DepsCmd {
-    /// Download the OSV advisories (npm, Go) and build the local database.
+    /// Download the OSV advisories (npm, Go, crates.io) and build the local database.
     Update {
         /// Database to write (default: .uncomplicated/osv.bin).
         #[arg(long)]
@@ -49,8 +53,8 @@ enum DepsCmd {
         /// Build from local OSV archives (all.zip files or directories of JSON) instead of downloading.
         #[arg(long, value_name = "PATH")]
         from: Vec<PathBuf>,
-        /// Ecosystems to download (default: npm,Go).
-        #[arg(long, value_delimiter = ',', default_value = "npm,Go")]
+        /// Ecosystems to download (default: npm,Go,crates.io).
+        #[arg(long, value_delimiter = ',', default_value = "npm,Go,crates.io")]
         ecosystems: Vec<String>,
     },
 }
@@ -90,6 +94,9 @@ struct AnalyzeArgs {
     /// Clover, Istanbul JSON), detected from the content.
     #[arg(long, value_name = "FILE")]
     coverage: Vec<String>,
+    /// Clippy report(s) to import (`cargo clippy --message-format=json > clippy.json`).
+    #[arg(long, value_name = "FILE")]
+    clippy_report: Vec<String>,
     /// Drop issues recorded in this baseline file (see --write-baseline).
     #[arg(long, value_name = "FILE")]
     baseline: Option<String>,
@@ -105,7 +112,7 @@ struct AnalyzeArgs {
     /// Rule profile: sonar-way (default) or all.
     #[arg(long)]
     profile: Option<String>,
-    /// Enable/disable rules: S1234=off, S1234=on, go:S1234=off (repeatable).
+    /// Enable/disable rules: S1234=off, S1234=on, go:S1234=off, rust:S1234=off (repeatable).
     #[arg(long = "rule", value_name = "KEY=on|off")]
     rule_overrides: Vec<String>,
     /// Only report issues on new code.
@@ -197,6 +204,7 @@ fn analyze(a: AnalyzeArgs) -> Result<ExitCode, String> {
     cfg.coverage.go.extend(a.go_coverage.iter().cloned());
     cfg.coverage.cobertura.extend(a.cobertura.iter().cloned());
     cfg.coverage.reports.extend(a.coverage.iter().cloned());
+    cfg.clippy.reports.extend(a.clippy_report.iter().cloned());
     if a.baseline.is_some() {
         cfg.analysis.baseline = a.baseline.clone();
     }
@@ -273,6 +281,12 @@ fn analyze(a: AnalyzeArgs) -> Result<ExitCode, String> {
             .map(|(n, ns)| format!("{n} {:.0} ms", ns as f64 / 1e6))
             .collect();
         eprintln!("go phases (summed): {}", ph.join(", "));
+        let ph: Vec<String> = ["parse", "index", "rules", "metrics", "cpd"]
+            .iter()
+            .zip(uc_engine::rust_phases())
+            .map(|(n, ns)| format!("{n} {:.0} ms", ns as f64 / 1e6))
+            .collect();
+        eprintln!("rust phases (summed): {}", ph.join(", "));
         let prof = uc_engine::profile_report();
         let total: u64 = prof.iter().map(|p| p.1).sum();
         eprintln!("rule time (summed across threads): {:.0} ms", total as f64 / 1e6);
@@ -356,7 +370,7 @@ fn init(dir: PathBuf) -> Result<ExitCode, String> {
     }
     let gate: Vec<Condition> = uc_engine::gate::sonar_way();
     let mut s = String::from(
-        "# uncomplicated configuration. All keys are optional.\n# Reference: https://github.com/gokaykucuk/uncomplicated/blob/main/docs/CONFIGURATION.md\n\n[analysis]\n# profile = \"sonar-way\"   # or \"all\", \"none\", \"sonarqube-26.9\"\n# exclusions = [\"generated/**\"]\n# tests = [\"**/*.test.*\", \"**/*_test.go\"]\n# baseline = \".uncomplicated/baseline.json\"   # written by --write-baseline\n\n[new_code]\n# reference = \"origin/main\"\n\n[coverage]\n# reports = [\"coverage/lcov.info\", \"coverage.out\"]   # any supported format, detected\n\n[cpd]\n# min_tokens = 100\n# min_lines = 10\n\n[secrets]\n# enabled = true\n\n[deps]\n# enabled = true   # run `unc deps update` first\n\n[rules]\n# S3776 = { threshold = 20 }\n# S1135 = \"off\"\n# \"docker:DKR001\" = \"off\"\n\n[go_rules]\n# S1192 = \"off\"\n\n# Default quality gate (Sonar way):\n",
+        "# uncomplicated configuration. All keys are optional.\n# Reference: https://github.com/gokaykucuk/uncomplicated/blob/main/docs/CONFIGURATION.md\n\n[analysis]\n# profile = \"sonar-way\"   # or \"all\", \"none\", \"sonarqube-26.9\"\n# exclusions = [\"generated/**\"]\n# tests = [\"**/*.test.*\", \"**/*_test.go\", \"**/tests/**/*.rs\"]\n# baseline = \".uncomplicated/baseline.json\"   # written by --write-baseline\n\n[new_code]\n# reference = \"origin/main\"\n\n[coverage]\n# reports = [\"coverage/lcov.info\", \"coverage.out\"]   # any supported format, detected\n\n[cpd]\n# min_tokens = 100\n# min_lines = 10\n\n[secrets]\n# enabled = true\n\n[deps]\n# enabled = true   # run `unc deps update` first\n\n[rules]\n# S3776 = { threshold = 20 }\n# S1135 = \"off\"\n# \"docker:DKR001\" = \"off\"\n\n[go_rules]\n# S1192 = \"off\"\n\n[rust_rules]\n# S3776 = { threshold = 25 }\n\n[clippy]\n# reports = [\"clippy.json\"]   # cargo clippy --message-format=json > clippy.json\n\n# Default quality gate (Sonar way):\n",
     );
     for c in gate {
         s.push_str(&format!("# [[gate.conditions]]\n# metric = \"{}\"\n# op = \"{}\"\n# threshold = {}\n", c.metric, c.op, c.threshold));

@@ -68,6 +68,7 @@ pub fn from_properties(p: &FxHashMap<String, String>) -> Config {
         "sonar.javascript.exclusions",
         "sonar.typescript.exclusions",
         "sonar.go.exclusions",
+        "sonar.rust.exclusions",
         "sonar.test.exclusions",
     ] {
         a.exclusions.extend(list(p.get(key)).iter().map(|g| glob(g)));
@@ -92,6 +93,9 @@ pub fn from_properties(p: &FxHashMap<String, String>) -> Config {
     cfg.coverage.lcov = list(p.get("sonar.javascript.lcov.reportPaths"));
     cfg.coverage.lcov.extend(list(p.get("sonar.typescript.lcov.reportPaths")));
     cfg.coverage.go = list(p.get("sonar.go.coverage.reportPaths"));
+    cfg.coverage.lcov.extend(list(p.get("sonar.rust.lcov.reportPaths")));
+    cfg.coverage.cobertura.extend(list(p.get("sonar.rust.cobertura.reportPaths")));
+    cfg.clippy.reports = list(p.get("sonar.rust.clippyReport.reportPaths"));
     // Generic coverage XML (format detected from content, so Cobertura files listed here work too).
     cfg.coverage.generic = list(p.get("sonar.coverageReportPaths"));
     cfg.coverage.exclusions = list(p.get("sonar.coverage.exclusions")).iter().map(|g| glob(g)).collect();

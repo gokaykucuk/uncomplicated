@@ -12,6 +12,7 @@ import subprocess
 REPOS = [
     ("js", "JavaScript / TypeScript", "SonarJS keys (`S*`) and extra rules (`UJ*`)."),
     ("go", "Go", "sonar-go keys (`S*`) and extra rules (`UG*`) modeled on go vet, staticcheck and gosec."),
+    ("rust", "Rust", "sonar-rust keys (`S*`, Clippy lints checked on the syntax tree; import Clippy reports for the rest) and extra security rules (`UR*`)."),
     ("secrets", "Secrets", "Hard-coded credentials in any text file."),
     ("docker", "Dockerfile", ""),
     ("kubernetes", "Kubernetes", ""),

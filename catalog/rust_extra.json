@@ -1,0 +1,178 @@
+[
+  {
+    "key": "UR1001",
+    "title": "Weak hash functions MD5 and SHA-1 should not be used",
+    "type": "VULNERABILITY",
+    "severity": "Critical",
+    "langs": [
+      "rust"
+    ],
+    "sonar_way": false,
+    "deprecated": false,
+    "tags": [
+      "cwe",
+      "owasp-a2",
+      "crypto"
+    ],
+    "scope": "Main",
+    "effort": {
+      "const": 10
+    }
+  },
+  {
+    "key": "UR1002",
+    "title": "Broken ciphers DES, 3DES and RC4 should not be used",
+    "type": "VULNERABILITY",
+    "severity": "Critical",
+    "langs": [
+      "rust"
+    ],
+    "sonar_way": true,
+    "deprecated": false,
+    "tags": [
+      "cwe",
+      "owasp-a2",
+      "crypto"
+    ],
+    "scope": "Main",
+    "effort": {
+      "const": 30
+    }
+  },
+  {
+    "key": "UR1003",
+    "title": "TLS certificate verification should not be disabled",
+    "type": "VULNERABILITY",
+    "severity": "Critical",
+    "langs": [
+      "rust"
+    ],
+    "sonar_way": true,
+    "deprecated": false,
+    "tags": [
+      "cwe",
+      "owasp-a2",
+      "ssl"
+    ],
+    "scope": "Main",
+    "effort": {
+      "const": 5
+    }
+  },
+  {
+    "key": "UR1060",
+    "title": "Database queries should not be vulnerable to injection attacks",
+    "type": "VULNERABILITY",
+    "severity": "Blocker",
+    "langs": [
+      "rust"
+    ],
+    "sonar_way": true,
+    "deprecated": false,
+    "tags": [
+      "cwe",
+      "injection",
+      "sql"
+    ],
+    "scope": "Main",
+    "effort": {
+      "const": 30
+    }
+  },
+  {
+    "key": "UR1061",
+    "title": "OS commands should not be vulnerable to command injection attacks",
+    "type": "VULNERABILITY",
+    "severity": "Blocker",
+    "langs": [
+      "rust"
+    ],
+    "sonar_way": true,
+    "deprecated": false,
+    "tags": [
+      "cwe",
+      "injection"
+    ],
+    "scope": "Main",
+    "effort": {
+      "const": 30
+    }
+  },
+  {
+    "key": "UR1062",
+    "title": "I/O function calls should not be vulnerable to path injection attacks",
+    "type": "VULNERABILITY",
+    "severity": "Critical",
+    "langs": [
+      "rust"
+    ],
+    "sonar_way": true,
+    "deprecated": false,
+    "tags": [
+      "cwe",
+      "injection"
+    ],
+    "scope": "Main",
+    "effort": {
+      "const": 30
+    }
+  },
+  {
+    "key": "UR1063",
+    "title": "HTTP request redirections should not be open to forging attacks",
+    "type": "VULNERABILITY",
+    "severity": "Major",
+    "langs": [
+      "rust"
+    ],
+    "sonar_way": true,
+    "deprecated": false,
+    "tags": [
+      "cwe",
+      "injection"
+    ],
+    "scope": "Main",
+    "effort": {
+      "const": 30
+    }
+  },
+  {
+    "key": "UR1064",
+    "title": "Server-side requests should not be vulnerable to forging attacks",
+    "type": "VULNERABILITY",
+    "severity": "Critical",
+    "langs": [
+      "rust"
+    ],
+    "sonar_way": true,
+    "deprecated": false,
+    "tags": [
+      "cwe",
+      "injection"
+    ],
+    "scope": "Main",
+    "effort": {
+      "const": 30
+    }
+  },
+  {
+    "key": "UR1065",
+    "title": "Endpoints should not be vulnerable to reflected cross-site scripting attacks",
+    "type": "VULNERABILITY",
+    "severity": "Critical",
+    "langs": [
+      "rust"
+    ],
+    "sonar_way": true,
+    "deprecated": false,
+    "tags": [
+      "cwe",
+      "injection",
+      "xss"
+    ],
+    "scope": "Main",
+    "effort": {
+      "const": 30
+    }
+  }
+]
