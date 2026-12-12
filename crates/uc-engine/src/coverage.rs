@@ -176,7 +176,7 @@ pub fn load(root: &Path, cfg: &crate::config::Coverage, known_files: impl Iterat
 }
 
 /// Supports plain paths and simple `*` globs in the file name / `**` directories.
-fn expand(root: &Path, pattern: &str) -> Vec<PathBuf> {
+pub(crate) fn expand(root: &Path, pattern: &str) -> Vec<PathBuf> {
     if !pattern.contains('*') {
         let p = if Path::new(pattern).is_absolute() { PathBuf::from(pattern) } else { root.join(pattern) };
         return if p.exists() { vec![p] } else { vec![] };

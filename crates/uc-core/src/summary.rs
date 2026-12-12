@@ -11,22 +11,110 @@ use crate::issue::Location;
 pub enum Summary {
     Go(GoSummary),
     Js(JsSummary),
+    Rust(RustSummary),
 }
 
 impl Summary {
     pub fn go(&self) -> Option<&GoSummary> {
         match self {
             Self::Go(g) => Some(g),
-            Self::Js(_) => None,
+            _ => None,
         }
     }
 
     pub fn js(&self) -> Option<&JsSummary> {
         match self {
             Self::Js(j) => Some(j),
-            Self::Go(_) => None,
+            _ => None,
         }
     }
+
+    pub fn rust(&self) -> Option<&RustSummary> {
+        match self {
+            Self::Rust(r) => Some(r),
+            _ => None,
+        }
+    }
+}
+
+/// A trait named in a `#[derive(...)]` attribute of a type.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RustDerive {
+    /// Last path segment (`Ord` for `std::cmp::Ord`).
+    pub name: String,
+    /// Location of the trait name inside the attribute.
+    pub loc: Location,
+}
+
+/// A struct, enum or union declared in a Rust file.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RustTypeDecl {
+    pub name: String,
+    pub derives: Vec<RustDerive>,
+}
+
+/// A trait implementation (`impl Trait for Type`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RustImpl {
+    /// Last path segment of the trait (`PartialOrd`, `Borrow`).
+    pub trait_name: String,
+    /// Generic arguments of the trait, whitespace removed (`<str>` for `Borrow<str>`), or empty.
+    pub trait_args: String,
+    /// Last path segment of the implementing type, without generics or references.
+    pub self_type: String,
+    /// Location of the `impl` keyword.
+    pub loc: Location,
+}
+
+/// An inherent method (`impl Type { fn name(...) }`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RustMethod {
+    pub self_type: String,
+    pub name: String,
+    /// `fn to_string(&self) -> String`: no generics, only `&self`, returns `String`.
+    pub to_string_like: bool,
+    /// Location of the method name.
+    pub loc: Location,
+}
+
+/// Lines covered by an `#[allow(clippy::lint)]` / `#[expect(...)]` attribute (`lint` may be a
+/// lint group such as `correctness`, or `all`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RustAllow {
+    pub start_line: u32,
+    pub end_line: u32,
+    pub lint: String,
+}
+
+/// An out-of-line module declared in a Rust file (`mod name;`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RustModDecl {
+    /// Where its file may be, relative to the analysis root (`a/b.rs`, `a/b/mod.rs`, or the
+    /// `#[path]`).
+    pub paths: Vec<String>,
+    /// Declared in test code (`#[cfg(test)] mod tests;`, or inside a test module).
+    pub test: bool,
+}
+
+/// Crate-level facts of a Rust file: which types derive which traits, which traits are
+/// implemented by hand, and the file's suppressions. A derive and the manual impl it conflicts
+/// with may live in different files of the crate.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RustSummary {
+    pub types: Vec<RustTypeDecl>,
+    pub impls: Vec<RustImpl>,
+    pub methods: Vec<RustMethod>,
+    /// Lines with a `NOSONAR` comment.
+    pub nosonar: Vec<u32>,
+    pub allows: Vec<RustAllow>,
+    /// Lines of `#[cfg(test)]` modules and `#[test]` functions, as (start, end) line pairs.
+    pub test_lines: Vec<(u32, u32)>,
+    /// Clippy lints allowed by the file's top-level `#![allow(...)]` / `#![expect(...)]`: for a
+    /// crate root (`lib.rs`, `main.rs`), the whole crate.
+    #[serde(default)]
+    pub file_allows: Vec<String>,
+    #[serde(default)]
+    pub mods: Vec<RustModDecl>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

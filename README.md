@@ -1,6 +1,6 @@
 # uncomplicated (`unc`)
 
-**Fast static analysis for CI.** One native binary checks JavaScript, TypeScript and Go code,
+**Fast static analysis for CI.** One native binary checks JavaScript, TypeScript, Go and Rust code,
 Dockerfiles, Kubernetes manifests, GitHub Actions workflows, Terraform, stylesheets, secrets and
 dependencies, with SonarQube's rules, metrics and quality gate. There's no server, JVM or Node.js
 to run, and a 1.6M-line monorepo takes about a second.
@@ -20,7 +20,7 @@ src/api/users.ts
       4:7   MINOR    S5689  This framework implicitly discloses version information by default. Make sure it is safe here.
       8:33  BLOCKER  UJ1001 Change this code to not construct SQL queries directly from user-controlled data.
 
-4 files (21 LOC) · 467 JS/TS + 73 Go + 88 other rules · 6 issues: 0 bugs, 3 vulnerabilities, 2 code smells, 1 security hotspots
+4 files (21 LOC) · 467 JS/TS + 73 Go + 86 Rust + 88 other rules · 6 issues: 0 bugs, 3 vulnerabilities, 2 code smells, 1 security hotspots
 Reliability A · Security E · Maintainability A (debt 0.2h, ratio 1.6%) · Duplication 0.0% · Complexity 1 / cognitive 0
 Quality gate: FAILED — new_security_rating = E (must be ≤ A)
 ```
@@ -31,13 +31,14 @@ Quality gate: FAILED — new_security_rating = E (must be ≤ A)
 |---|---|---|
 | **JavaScript / TypeScript** | 554 SonarJS + 13 | Every active SonarJS rule but one, with the same keys, messages and locations. React, Vue, Angular, Node.js, tests and accessibility. Taint analysis for SQL, command and path injection, XSS, open redirects, SSRF, NoSQL and code injection. Module graph: unresolved imports, missing exports, import cycles, unused exports. |
 | **Go** | 37 sonar-go + 65 | All sonar-go rules, plus checks modeled on go vet, staticcheck, errcheck, ineffassign and gosec. Package-level checks: unused declarations, ignored errors, locks copied by value. Taint analysis for HTTP handlers (net/http, gin, echo, chi, gorilla, fiber). Loop-variable capture before Go 1.22. |
+| **Rust** | 85 sonar-rust + 9 | sonar-rust's rules: cognitive complexity, syntax errors, and its Clippy-based rules checked on the syntax tree, without compiling (import `cargo clippy` reports for what needs types). Crate-level checks for derives paired with manual impls. Taint analysis for web handlers (axum, actix-web, rocket) into SQL, commands, paths, redirects, outgoing requests and HTML; weak hashes and ciphers, disabled TLS verification. `#[allow(clippy::…)]` and `[lints.clippy]` respected. |
 | **Secrets** | 21 | Cloud and SaaS tokens (AWS, GitHub, GitLab, Slack, Stripe, Google, OpenAI, Anthropic, npm…), private keys, credentials in connection URLs, secrets in `.env` and config files. Config, script and key files are scanned too, not only source code. |
 | **Dockerfile** | 15 | Unpinned base images, running as root, `curl \| sh`, secrets in `ENV`/`ARG`, apt/apk hygiene, misplaced `CMD`/`ENTRYPOINT`. |
 | **Kubernetes** | 11 | Privileged containers, host namespaces and paths, dangerous capabilities, missing memory limits, `:latest` images, literal secrets in `env`. |
 | **GitHub Actions** | 8 | Script injection from untrusted event data, `pull_request_target` checkouts that run PR code, `write-all` permissions, echoed secrets, deprecated workflow commands, outdated core actions. |
 | **Terraform** | 12 | Public buckets, open security groups, unencrypted storage, publicly accessible databases, hard-coded credentials, wildcard IAM policies, weak TLS. AWS, GCP, Azure. |
 | **CSS, SCSS, Less** | 24 | SonarQube's CSS rules: unknown properties, units, selectors and at-rules, invalid colors and `calc()`, duplicate and overridden properties. |
-| **Dependencies** | 4 | Vulnerable and malicious package versions in `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` and `go.mod`, matched offline against OSV. Opt-in. |
+| **Dependencies** | 4 | Vulnerable and malicious package versions in `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `go.mod` and `Cargo.lock`, matched offline against OSV. Opt-in. |
 
 All rules are listed in [docs/RULES.md](docs/RULES.md); `unc rules` lists them too.
 
@@ -46,7 +47,7 @@ Besides issues, `unc` computes SonarQube's measures and runs its quality gate:
 - **Size and complexity:** lines of code, comments, functions, cyclomatic and cognitive complexity.
 - **Debt and ratings:** technical debt and A–E reliability, security and maintainability ratings.
 - **Duplication:** token-based and cross-file.
-- **Coverage:** LCOV, Go, Cobertura, SonarQube generic XML, Clover and Istanbul reports.
+- **Coverage:** LCOV, Go, Cobertura, SonarQube generic XML, Clover and Istanbul reports (for Rust, `cargo llvm-cov` or `cargo tarpaulin`).
 - **New code:** lines changed since the merge-base with a branch, so the gate can apply only to what a pull request changes.
 
 ## Install
@@ -162,6 +163,7 @@ Measured with a cold cache and the default rules (`--no-cache`):
 | SonarJS ruling corpus (JS/TS, 53 projects) | 20,417 | 2.35M | 1.4–1.7 s | 0.9 GB |
 | Kubernetes (Go) | 9,724 | 2.23M | 3.2 s | 0.55 GB |
 | Prometheus (Go) | 998 | 345k | 0.5 s | 0.2 GB |
+| tokio (Rust) | 726 | 88k | 0.2 s | 0.09 GB |
 
 These numbers are from a 12-core laptop. The [`bench` workflow](.github/workflows/bench.yml)
 measures every change against its base on GitHub-hosted runners (Kubernetes, Prometheus, Grafana,
@@ -181,9 +183,16 @@ granularity:
 Most misses are rules where Sonar uses the full TypeScript type checker. `unc` infers types
 locally and stays silent when it can't tell.
 
+**Rust:** metrics, cognitive complexity and syntax errors match sonar-rust exactly on ripgrep,
+tokio and about 2,000 files from crates.io. sonar-rust's other rules are Clippy lints. On ripgrep,
+tokio and this repository (all targets), `unc` and `cargo clippy` both report 352 issues. Clippy
+reports another 210 that need type information. `unc` reports 34 that Clippy doesn't, all in code
+Clippy didn't compile for this target (Windows-only modules and other code behind `cfg`
+conditions). Import a Clippy report to get the rest.
+
 ### How it's fast
 
-- **Native parsers:** [oxc](https://oxc.rs) for JS/TS, tree-sitter for Go, YAML and HCL, and
+- **Native parsers:** [oxc](https://oxc.rs) for JS/TS, tree-sitter for Go, Rust, YAML and HCL, and
   hand-written parsers for Dockerfiles and CSS. No TypeScript compiler, no JVM.
 - **One parse, one walk:** each file is parsed once into a per-thread arena. Rules subscribe to
   the node types they need, and one walk over the nodes dispatches to all of them.
@@ -197,7 +206,7 @@ locally and stays silent when it can't tell.
 - [Configuration reference](docs/CONFIGURATION.md)
 - [Rule list](docs/RULES.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Writing JS/TS rules](docs/RULE_AUTHORING.md) · [Writing Go rules](docs/GO_RULE_AUTHORING.md)
+- [Writing JS/TS rules](docs/RULE_AUTHORING.md) · [Writing Go rules](docs/GO_RULE_AUTHORING.md) · [Writing Rust rules](docs/RUST_RULE_AUTHORING.md)
 - [Contributing](CONTRIBUTING.md)
 
 `tools/parity.py` runs `unc` over SonarJS's ruling corpus and compares issues with SonarJS's
@@ -205,6 +214,13 @@ recorded expectations:
 
 ```bash
 python3 tools/parity.py --unc target/release/unc --sonarjs <SonarJS checkout> --sources <jsts-test-sources>
+```
+
+`tools/parity_rust.py` runs `cargo clippy` with the lints behind sonar-rust's rules on Rust
+projects and compares its findings with `unc`'s, per rule:
+
+```bash
+python3 tools/parity_rust.py --unc target/release/unc ../ripgrep ../tokio
 ```
 
 ## License

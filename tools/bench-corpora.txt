@@ -5,3 +5,5 @@ prometheus  https://github.com/prometheus/prometheus.git  v3.1.0
 grafana     https://github.com/grafana/grafana.git        v11.4.0
 discourse   https://github.com/discourse/discourse.git    v3.3.3
 excalidraw  https://github.com/excalidraw/excalidraw.git  v0.17.0
+ripgrep     https://github.com/BurntSushi/ripgrep.git     14.1.1
+tokio       https://github.com/tokio-rs/tokio.git         tokio-1.42.0

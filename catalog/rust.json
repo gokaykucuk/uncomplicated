@@ -1,0 +1,1561 @@
+[
+ {
+  "key": "S106",
+  "title": "Standard outputs should not be used directly to log anything",
+  "type": "CODE_SMELL",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": false,
+  "deprecated": false,
+  "tags": [
+   "bad-practice",
+   "clippy"
+  ],
+  "scope": "Main",
+  "effort": {
+   "const": 10
+  }
+ },
+ {
+  "key": "S107",
+  "title": "Functions should not have too many parameters",
+  "type": "CODE_SMELL",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "brain-overload",
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 20
+  }
+ },
+ {
+  "key": "S126",
+  "title": "\"if ... else if\" constructs should end with \"else\" clauses",
+  "type": "CODE_SMELL",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": false,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S905",
+  "title": "Non-empty statements should change control flow or have at least one side-effect",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "cwe",
+   "unused",
+   "clippy"
+  ],
+  "scope": "Main",
+  "effort": {
+   "const": 10
+  }
+ },
+ {
+  "key": "S920",
+  "title": "Match expression conditions should not have boolean type",
+  "type": "CODE_SMELL",
+  "severity": "Minor",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": false,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "Main",
+  "effort": {
+   "const": 10
+  }
+ },
+ {
+  "key": "S1116",
+  "title": "Empty statements should be removed",
+  "type": "CODE_SMELL",
+  "severity": "Minor",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "unused",
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 2
+  }
+ },
+ {
+  "key": "S1488",
+  "title": "Local variables should not be declared and then immediately returned",
+  "type": "CODE_SMELL",
+  "severity": "Minor",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clumsy",
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 2
+  }
+ },
+ {
+  "key": "S1612",
+  "title": "Closures should be replaced with function pointers",
+  "type": "CODE_SMELL",
+  "severity": "Minor",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": false,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 2
+  }
+ },
+ {
+  "key": "S1656",
+  "title": "Variables should not be self-assigned",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 3
+  }
+ },
+ {
+  "key": "S1751",
+  "title": "Loops with at most one iteration should be refactored",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "confusing",
+   "bad-practice",
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S1764",
+  "title": "Identical expressions should not be used on both sides of a binary operator",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 2
+  }
+ },
+ {
+  "key": "S1858",
+  "title": "\"to_string()\" should never be called on a String value",
+  "type": "CODE_SMELL",
+  "severity": "Minor",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "finding",
+   "clumsy",
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 2
+  }
+ },
+ {
+  "key": "S1862",
+  "title": "Related \"if/else if\" statements should not have the same condition",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy",
+   "unused",
+   "pitfall"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 10
+  }
+ },
+ {
+  "key": "S2148",
+  "title": "Underscores should be used to make large numbers readable",
+  "type": "CODE_SMELL",
+  "severity": "Minor",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": false,
+  "deprecated": false,
+  "tags": [
+   "convention",
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S2185",
+  "title": "Erasing mathematical operations should not be performed",
+  "type": "CODE_SMELL",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clumsy",
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 15
+  }
+ },
+ {
+  "key": "S2193",
+  "title": "\"while\" loop counters should not have floating type",
+  "type": "BUG",
+  "severity": "Minor",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "Main",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S2198",
+  "title": "Unnecessary mathematical comparisons should not be made",
+  "type": "CODE_SMELL",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy",
+   "suspicious"
+  ],
+  "scope": "Main",
+  "effort": {
+   "const": 15
+  }
+ },
+ {
+  "key": "S2208",
+  "title": "Wildcard imports should not be used",
+  "type": "CODE_SMELL",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "pitfall",
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S2260",
+  "title": "Rust source files should not have syntax errors",
+  "type": "CODE_SMELL",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": false,
+  "deprecated": false,
+  "tags": [
+   "suspicious"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 30
+  }
+ },
+ {
+  "key": "S2437",
+  "title": "Unnecessary bit operations should not be performed",
+  "type": "CODE_SMELL",
+  "severity": "Blocker",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "suspicious",
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S2479",
+  "title": "Invisible Unicode characters should not be used",
+  "type": "CODE_SMELL",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "pitfall",
+   "clippy"
+  ],
+  "scope": "Main",
+  "effort": {
+   "const": 10
+  }
+ },
+ {
+  "key": "S2589",
+  "title": "Boolean expressions should not be gratuitous",
+  "type": "CODE_SMELL",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "cwe",
+   "suspicious",
+   "redundant",
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 10
+  }
+ },
+ {
+  "key": "S3498",
+  "title": "Field init shorthand should be used",
+  "type": "CODE_SMELL",
+  "severity": "Minor",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "Main",
+  "effort": {
+   "const": 1
+  }
+ },
+ {
+  "key": "S3723",
+  "title": "Array elements should be separated by commas",
+  "type": "CODE_SMELL",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 2
+  }
+ },
+ {
+  "key": "S3776",
+  "title": "Cognitive Complexity of functions should not be too high",
+  "type": "CODE_SMELL",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "brain-overload"
+  ],
+  "scope": "All",
+  "effort": {
+   "offset": 5,
+   "factor": 1
+  },
+  "params": {
+   "threshold": "15"
+  }
+ },
+ {
+  "key": "S3807",
+  "title": "Null pointers should not be passed to functions expecting non-null arguments",
+  "type": "BUG",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S4275",
+  "title": "Getters should access the expected fields",
+  "type": "BUG",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "pitfall",
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S4325",
+  "title": "Redundant casts should be avoided",
+  "type": "CODE_SMELL",
+  "severity": "Minor",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "redundant",
+   "clippy"
+  ],
+  "scope": "Main",
+  "effort": {
+   "const": 1
+  }
+ },
+ {
+  "key": "S4962",
+  "title": "\"std::ptr::null\" should be used to denote the null pointer",
+  "type": "CODE_SMELL",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 1
+  }
+ },
+ {
+  "key": "S5856",
+  "title": "Regular expressions should be syntactically valid",
+  "type": "BUG",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "regex",
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 15
+  }
+ },
+ {
+  "key": "S6164",
+  "title": "Mathematical constants should not be hardcoded",
+  "type": "CODE_SMELL",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy",
+   "clumsy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S6466",
+  "title": "Accessing an array element should not trigger a panic",
+  "type": "BUG",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 10
+  }
+ },
+ {
+  "key": "S6913",
+  "title": "Clamping values with `cmp::min` and `cmp::max` should use correct ranges",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "Main",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7089",
+  "title": "Inline vector literals should be preferred to chains of insertions",
+  "type": "CODE_SMELL",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7200",
+  "title": "Avoid resizing a vector to zero using `vec.resize(0, value)`",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7411",
+  "title": "Shared code in all branches should be extracted",
+  "type": "CODE_SMELL",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": false,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7412",
+  "title": "Pointer arithmetic should not be performed on zero-sized types",
+  "type": "CODE_SMELL",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7413",
+  "title": "Await should be used for awaitable returns in async blocks and functions",
+  "type": "BUG",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7414",
+  "title": "Avoid transmutes that can never be correct",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7415",
+  "title": "Immutable variables should not be used in while loop conditions",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7417",
+  "title": "Manual PartialOrd implementation should be avoided when Ord is derived",
+  "type": "BUG",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7418",
+  "title": "Lint attributes should not be used on crate imports",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7419",
+  "title": "I/O buffers should be processed entirely",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7420",
+  "title": "Collections should not be transmuted to different types",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7421",
+  "title": "Closures of `type Fn(...) -> Ord` should not return the unit type",
+  "type": "BUG",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7422",
+  "title": "Unit values should not be hashed",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7423",
+  "title": "Unit values should not be compared",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7424",
+  "title": "Avoid manual PartialEq implementation with a derived Hash",
+  "type": "BUG",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7425",
+  "title": "`MaybeUninit::uninit().assume_init()` should not be used",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7426",
+  "title": "C-like enums should not have unportable variants",
+  "type": "BUG",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7427",
+  "title": "Null pointers should not be transmuted",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7428",
+  "title": "Case mismatches in pattern arms of match expressions should be avoided",
+  "type": "BUG",
+  "severity": "Blocker",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7429",
+  "title": "Null function pointers should not be created through `transmute`",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7430",
+  "title": "`splitn` should not be used with a limit of 0 or 1",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7431",
+  "title": "`size_of::<T>` should not be used to count elements of type `T`",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7432",
+  "title": "Reversed ranges and slices should not be empty",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7433",
+  "title": "Raw pointers should not be casted to slices with differently sized elements",
+  "type": "BUG",
+  "severity": "Blocker",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7436",
+  "title": "Redundant comparisons should be removed",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7437",
+  "title": "Variables should be swapped using `std::mem::swap`",
+  "type": "BUG",
+  "severity": "Blocker",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7438",
+  "title": "Incompatible bit masks should not be used in comparisons",
+  "type": "BUG",
+  "severity": "Blocker",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7439",
+  "title": "Comparisons with overlapping ranges that are always false should not be made",
+  "type": "BUG",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7440",
+  "title": "Formatting trait implementations should not be recursive",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7441",
+  "title": "Lines read from the standard input should be trimmed",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7442",
+  "title": "`unwrap()` should only be used when there is a value to unwrap",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7443",
+  "title": "Calls to `std::mem::transmute` should not be evaluated eagerly",
+  "type": "BUG",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7444",
+  "title": "`checked_add` and `overflowing_add` should be used to prevent overflows",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7445",
+  "title": "`env!` should be preferred over `option_env!`",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7446",
+  "title": "Functions expecting raw pointer arguments should be marked as unsafe",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7447",
+  "title": "File open options should be consistent",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7448",
+  "title": "Unix file permissions should be set with octal values",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7449",
+  "title": "The `#[inline]` attribute should not be used on trait methods without implementation",
+  "type": "BUG",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7450",
+  "title": "Synchronization locks should not be dropped immediately after acquisition",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7451",
+  "title": "Remainder operations with `1` or `-1` should be avoided",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7453",
+  "title": "Functions should not return mutable references from immutable parameters",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7454",
+  "title": "Numeric literal suffixes should not be mistyped",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7455",
+  "title": "The return value of `next` should not be looped over",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7456",
+  "title": "`skip(0)` should not be used on iterators",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7457",
+  "title": "Calls to `step_by` that always panic should not be made",
+  "type": "BUG",
+  "severity": "Blocker",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7458",
+  "title": "Inherent shadowing definitions of to_string should be avoided",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7459",
+  "title": "`set_len` should not be called on uninitialized vectors",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7460",
+  "title": "Serde `visit_str` method should be implemented when `visit_string` is implemented",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7461",
+  "title": "Conflicting `Borrow` and `Hash` implementations should be avoided",
+  "type": "BUG",
+  "severity": "Critical",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7462",
+  "title": "`mem::uninitialized` and `mem::zeroed()` should not be used to replace values",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7463",
+  "title": "`saturating_sub` should be used to avoid subtraction underflow",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ },
+ {
+  "key": "S7464",
+  "title": "Infinite iterators should be finished off with a terminating operation",
+  "type": "BUG",
+  "severity": "Major",
+  "langs": [
+   "rust"
+  ],
+  "sonar_way": true,
+  "deprecated": false,
+  "tags": [
+   "clippy"
+  ],
+  "scope": "All",
+  "effort": {
+   "const": 5
+  }
+ }
+]

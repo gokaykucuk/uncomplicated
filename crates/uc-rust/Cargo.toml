@@ -1,0 +1,15 @@
+[package]
+name = "uc-rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+uc-core.workspace = true
+tree-sitter.workspace = true
+tree-sitter-rust.workspace = true
+rustc-hash.workspace = true
+regex.workspace = true
+serde_json.workspace = true
+xxhash-rust.workspace = true
+memchr.workspace = true

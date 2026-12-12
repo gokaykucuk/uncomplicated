@@ -25,7 +25,7 @@ pub const IMPLEMENTED: &[&str] = &["DEP001", "DEP002", "DEP003", "DEP004"];
 const MAGIC: u32 = 0x5544_0001;
 
 /// Ecosystems indexed, as named by OSV (and its download bucket).
-pub const ECOSYSTEMS: &[&str] = &["npm", "Go"];
+pub const ECOSYSTEMS: &[&str] = &["npm", "Go", "crates.io"];
 
 const OSV_BUCKET: &str = "https://osv-vulnerabilities.storage.googleapis.com";
 
@@ -215,6 +215,7 @@ pub fn parse_lockfile(name: &str, text: &str) -> Vec<Pkg> {
         "yarn.lock" => parse_yarn(text),
         "pnpm-lock.yaml" => parse_pnpm(text),
         "go.mod" => parse_go_mod(text),
+        "Cargo.lock" => parse_cargo_lock(text),
         _ => Vec::new(),
     };
     // In file order (JSON objects are read unordered).
@@ -372,6 +373,53 @@ fn parse_go_mod(text: &str) -> Vec<Pkg> {
             out.push(Pkg { eco: "Go", name: m.trim_matches('"').to_string(), version: v.to_string(), offset: start });
         }
     }
+    out
+}
+
+/// `[[package]]` entries of a `Cargo.lock` that come from crates.io (workspace members, path,
+/// git and other registries' packages have no crates.io advisories).
+fn parse_cargo_lock(text: &str) -> Vec<Pkg> {
+    const CRATES_IO: [&str; 2] =
+        ["registry+https://github.com/rust-lang/crates.io-index", "sparse+https://index.crates.io/"];
+    let mut out = Vec::new();
+    let (mut start, mut name, mut version, mut source) = (None, None, None, None);
+    let mut flush =
+        |start: &mut Option<u32>, name: &mut Option<&str>, version: &mut Option<&str>, source: &mut Option<&str>| {
+            if let (Some(at), Some(n), Some(v), Some(src)) = (start.take(), name.take(), version.take(), source.take())
+                && CRATES_IO.contains(&src)
+                && parse_version(v).is_some()
+            {
+                out.push(Pkg { eco: "crates.io", name: n.to_string(), version: v.to_string(), offset: at });
+            }
+            *name = None;
+            *version = None;
+            *source = None;
+        };
+    let mut offset = 0u32;
+    for line in text.split_inclusive('\n') {
+        let at = offset;
+        offset += line.len() as u32;
+        let l = line.trim();
+        if l.starts_with('[') {
+            flush(&mut start, &mut name, &mut version, &mut source);
+            if l == "[[package]]" {
+                start = Some(at);
+            }
+            continue;
+        }
+        if start.is_none() {
+            continue;
+        }
+        let Some((k, v)) = l.split_once('=') else { continue };
+        let v = v.trim().trim_matches('"');
+        match k.trim() {
+            "name" => name = Some(v),
+            "version" => version = Some(v),
+            "source" => source = Some(v),
+            _ => {}
+        }
+    }
+    flush(&mut start, &mut name, &mut version, &mut source);
     out
 }
 
@@ -773,7 +821,18 @@ mod tests {
 
         let gomod = "module x\n\ngo 1.22\n\nrequire github.com/a/b v1.2.3\n\nrequire (\n\tgolang.org/x/net v0.17.0 // indirect\n)\n";
         let p = parse_lockfile("go.mod", gomod);
-        assert_eq!(p.iter().map(|p| (p.name.as_str(), p.version.as_str())).collect::<Vec<_>>(), [("github.com/a/b", "v1.2.3"), ("golang.org/x/net", "v0.17.0")]);
+        assert_eq!(
+            p.iter().map(|p| (p.name.as_str(), p.version.as_str())).collect::<Vec<_>>(),
+            [("github.com/a/b", "v1.2.3"), ("golang.org/x/net", "v0.17.0")]
+        );
+
+        let cargo = "version = 4\n\n[[package]]\nname = \"app\"\nversion = \"0.1.0\"\ndependencies = [\n \"time\",\n]\n\n[[package]]\nname = \"time\"\nversion = \"0.1.43\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\nchecksum = \"x\"\n\n[[package]]\nname = \"forked\"\nversion = \"1.0.0\"\nsource = \"git+https://example.com/forked#abc\"\n\n[[package]]\nname = \"smallvec\"\nversion = \"1.6.0\"\nsource = \"sparse+https://index.crates.io/\"\n\n[metadata]\n";
+        let p = parse_lockfile("Cargo.lock", cargo);
+        assert_eq!(
+            p.iter().map(|p| (p.eco, p.name.as_str(), p.version.as_str())).collect::<Vec<_>>(),
+            [("crates.io", "time", "0.1.43"), ("crates.io", "smallvec", "1.6.0")]
+        );
+        assert_eq!(&cargo[p[0].offset as usize..][..11], "[[package]]");
     }
 
     #[test]
@@ -783,9 +842,10 @@ mod tests {
         std::fs::create_dir_all(&src).unwrap();
         std::fs::write(src.join("GHSA-1.json"), r#"{"id":"GHSA-p6mc-m468-83gw","aliases":["CVE-2020-8203"],"summary":"Prototype Pollution in lodash","database_specific":{"severity":"HIGH"},"affected":[{"package":{"ecosystem":"npm","name":"lodash"},"ranges":[{"type":"SEMVER","events":[{"introduced":"0"},{"fixed":"4.17.19"}]}]}]}"#).unwrap();
         std::fs::write(src.join("GO-1.json"), r#"{"id":"GO-2023-2102","aliases":["CVE-2023-39325","GHSA-4374-p667-p6c8"],"summary":"HTTP/2 rapid reset","affected":[{"package":{"ecosystem":"Go","name":"golang.org/x/net"},"ranges":[{"type":"SEMVER","events":[{"introduced":"0"},{"fixed":"0.17.0"}]}]}]}"#).unwrap();
+        std::fs::write(src.join("RUSTSEC-1.json"), r#"{"id":"RUSTSEC-2020-0071","aliases":["CVE-2020-26235","GHSA-wcg3-cvx6-7396"],"summary":"Potential segfault in the time crate","affected":[{"package":{"ecosystem":"crates.io","name":"time"},"ranges":[{"type":"SEMVER","events":[{"introduced":"0.0.0-0"},{"fixed":"0.2.23"}]}]}]}"#).unwrap();
         std::fs::write(src.join("MAL-1.json"), r#"{"id":"MAL-2024-1","summary":"Malicious code in evil","affected":[{"package":{"ecosystem":"npm","name":"evil-pkg"},"versions":["1.0.0"]}]}"#).unwrap();
         let out = dir.join("osv.bin");
-        assert_eq!(build_db(&[src], &out).unwrap(), (3, 3));
+        assert_eq!(build_db(&[src], &out).unwrap(), (4, 4));
         let db = Db::load(&out).unwrap();
         let rules = RuleSet::all(Repo::Deps, IMPLEMENTED);
         let lock = r#"{"lockfileVersion": 3, "packages": {"node_modules/lodash": {"version": "4.17.15"}, "node_modules/evil-pkg": {"version": "1.0.0"}, "node_modules/ok": {"version": "1.0.0"}}}"#;
@@ -802,6 +862,11 @@ mod tests {
         assert_eq!(issues[0].loc.line, 2);
         let gomod = "module x\nrequire golang.org/x/net v0.17.0\n";
         assert!(check(&db, gomod, &parse_lockfile("go.mod", gomod), &rules, false).is_empty());
+        let cargo = "[[package]]\nname = \"time\"\nversion = \"0.1.43\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n";
+        let issues = check(&db, cargo, &parse_lockfile("Cargo.lock", cargo), &rules, false);
+        assert_eq!(issues.len(), 1, "{issues:?}");
+        assert!(issues[0].message.contains("RUSTSEC-2020-0071"), "{}", issues[0].message);
+        assert!(issues[0].message.contains("upgrade to 0.2.23"), "{}", issues[0].message);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

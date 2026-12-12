@@ -3,6 +3,7 @@
 
 pub mod baseline;
 pub mod cache;
+pub mod clippy;
 pub mod config;
 pub mod coverage;
 pub mod cpd;
@@ -16,6 +17,7 @@ pub mod measures;
 pub mod profile;
 pub mod project;
 pub mod report;
+pub mod rustcrate;
 pub mod scm;
 pub mod sonar;
 
@@ -65,6 +67,7 @@ pub struct Analysis {
     pub timings: Timings,
     pub js_rules: usize,
     pub go_rules: usize,
+    pub rust_rules: usize,
     /// Enabled rules of the other repositories (secrets, IaC, CSS, dependencies).
     pub other_rules: usize,
     /// Issues dropped because they are in the baseline.
@@ -80,6 +83,7 @@ pub struct Analysis {
 pub fn profile_report() -> Vec<(&'static str, u64)> {
     let mut v = uc_js::profile_report();
     v.extend(uc_go::profile_report());
+    v.extend(uc_rust::profile_report());
     v.sort_by_key(|e| std::cmp::Reverse(e.1));
     v
 }
@@ -89,11 +93,17 @@ pub fn go_phases() -> Vec<u64> {
     uc_go::PHASES.iter().map(|p| p.load(std::sync::atomic::Ordering::Relaxed)).collect()
 }
 
+/// Rust analyzer phase times when `UNC_PROFILE` is set.
+pub fn rust_phases() -> Vec<u64> {
+    uc_rust::PHASES.iter().map(|p| p.load(std::sync::atomic::Ordering::Relaxed)).collect()
+}
+
 /// Keys of the implemented rules of a repository.
 pub fn implemented(repo: Repo) -> Vec<&'static str> {
     match repo {
         Repo::Js => uc_js::implemented().chain(jsgraph::IMPLEMENTED.iter().copied()).collect(),
         Repo::Go => uc_go::implemented().chain(gopkg::IMPLEMENTED.iter().copied()).collect(),
+        Repo::Rust => uc_rust::implemented().chain(rustcrate::IMPLEMENTED.iter().copied()).collect(),
         Repo::Secrets => uc_secrets::IMPLEMENTED.to_vec(),
         Repo::Docker => uc_infra::DOCKER.to_vec(),
         Repo::Kubernetes => uc_infra::KUBERNETES.to_vec(),
@@ -109,8 +119,10 @@ pub fn rule_meta<'c>(catalog: &'c Catalog, issue: &FileIssue) -> Option<&'c Rule
     catalog.rule(&issue.rule, issue.repo)
 }
 
-fn cache_key(cfg: &Config, js: &uc_js::JsRules, others: &[&RuleSet]) -> u64 {
-    let rules: Vec<&str> = js.keys().collect();
+fn cache_key(cfg: &Config, js: &uc_js::JsRules, rust: &uc_rust::RustRules, others: &[&RuleSet]) -> u64 {
+    let mut rules: Vec<&str> = js.keys().collect();
+    rules.push("rust");
+    rules.extend(rust.keys());
     let other: Vec<String> =
         others.iter().flat_map(|r| r.keys().map(move |k| format!("{}:{k}", r.repo.as_str()))).collect();
     let s = format!(
@@ -151,6 +163,7 @@ fn apply_ignores(cfg: &Config, files: &mut [AnalyzedFile]) -> Result<(), String>
         let path = f.result.path.as_str();
         let lang = match f.result.lang {
             Some(Lang::Go) => "go",
+            Some(Lang::Rust) => "rust",
             Some(Lang::Ts) => "typescript",
             _ => "javascript",
         };
@@ -216,6 +229,8 @@ pub fn run(opts: Options) -> Result<Analysis, String> {
     });
     let go_overrides = cfg.overrides(Repo::Go);
     let go_rules = uc_go::GoRules::new(|m| rule_params(&go_overrides, &m.key, default_on(m)));
+    let rust_overrides = cfg.overrides(Repo::Rust);
+    let rust_rules = uc_rust::RustRules::new(|m| rule_params(&rust_overrides, &m.key, default_on(m)));
     let rule_set = |repo: Repo| {
         let o = cfg.overrides(repo);
         RuleSet::new(repo, &implemented(repo), |m| rule_params(&o, &m.key, default_on(m)))
@@ -235,6 +250,15 @@ pub fn run(opts: Options) -> Result<Analysis, String> {
     });
     let js_graph_rules =
         RuleSet::new(Repo::Js, jsgraph::IMPLEMENTED, |m| rule_params(&js_overrides, &m.key, default_on(m)));
+    let rust_crate_rules =
+        RuleSet::new(Repo::Rust, rustcrate::IMPLEMENTED, |m| rule_params(&rust_overrides, &m.key, default_on(m)));
+    // Imported Clippy diagnostics: every enabled Rust rule, implemented natively or not.
+    let clippy_rules = if cfg.clippy.reports.is_empty() {
+        RuleSet::default()
+    } else {
+        let keys: Vec<&'static str> = Catalog::get().rust().map(|m| m.key.as_str()).collect();
+        RuleSet::new(Repo::Rust, &keys, |m| rule_params(&rust_overrides, &m.key, default_on(m)))
+    };
     let other_rules = secret_rules.len() + css_rules.len() + infra_rules.len() + dep_rules.len();
 
     let paths: Vec<PathBuf> = if opts.paths.is_empty() {
@@ -254,10 +278,11 @@ pub fn run(opts: Options) -> Result<Analysis, String> {
             &infra_rules.actions,
             &infra_rules.terraform,
         ];
-        cache::Cache::load(p, cache_key(cfg, &js_rules, &others))
+        cache::Cache::load(p, cache_key(cfg, &js_rules, &rust_rules, &others))
     });
     let js_opts = uc_js::FileOptions { nosonar: cfg.analysis.nosonar, cpd: cfg.cpd.enabled, metrics: true };
     let go_opts = uc_go::FileOptions { nosonar: cfg.analysis.nosonar, cpd: cfg.cpd.enabled, metrics: true };
+    let rust_opts = uc_rust::FileOptions { nosonar: cfg.analysis.nosonar, cpd: cfg.cpd.enabled, metrics: true };
 
     let t1 = Instant::now();
     let projects =
@@ -265,12 +290,15 @@ pub fn run(opts: Options) -> Result<Analysis, String> {
     let no_project = uc_js::ProjectInfo::default();
     let go_projects =
         project::GoProjects::new(&root, files.iter().filter(|f| f.lang == FileLang::Go).map(|f| f.abs.clone()));
+    let rust_projects =
+        project::RustProjects::new(&root, files.iter().filter(|f| f.lang == FileLang::Rust).map(|f| f.abs.clone()));
     let analyzed: Vec<Option<AnalyzedFile>> = files
         .par_iter()
         .map(|f| {
             let project_hash = match f.lang {
                 FileLang::Js => projects.hash_for(&f.abs),
                 FileLang::Go => go_projects.hash_for(&f.abs),
+                FileLang::Rust => rust_projects.hash_for(&f.abs),
                 _ => 0,
             };
             let context = (f.is_test as u64) ^ project_hash.rotate_left(1);
@@ -296,6 +324,7 @@ pub fn run(opts: Options) -> Result<Analysis, String> {
                     (cfg.analysis.detect_bundles && filter::is_bundle(&src)) || filter::is_minified(&f.rel, &src)
                 }
                 FileLang::Go => filter::is_generated_go(&src),
+                FileLang::Rust => filter::is_generated_rust(&src),
                 FileLang::Css => filter::is_minified(&f.rel, &src),
                 // Binary files (NUL bytes) are not text.
                 FileLang::Text => memchr::memchr(0, src.as_bytes()).is_some(),
@@ -320,6 +349,14 @@ pub fn run(opts: Options) -> Result<Analysis, String> {
                 FileLang::Go => {
                     uc_go::analyze_with(&f.rel, &src, f.is_test, &go_rules, &go_opts, go_projects.version_for(&f.abs))
                 }
+                FileLang::Rust => uc_rust::analyze_with(
+                    &f.rel,
+                    &src,
+                    f.is_test,
+                    &rust_rules,
+                    &rust_opts,
+                    rust_projects.info_for(&f.abs),
+                ),
                 FileLang::Css => uc_css::analyze(&f.rel, &src, f.is_test, &css_rules),
                 FileLang::Infra(kind) => uc_infra::analyze(&f.rel, &src, f.is_test, kind, &infra_rules),
                 FileLang::Text | FileLang::Lock => FileResult {
@@ -379,6 +416,9 @@ pub fn run(opts: Options) -> Result<Analysis, String> {
     // Cross-file passes: their issues depend on other files, so they are never cached.
     gopkg::run(&root, &mut analyzed, &go_pkg_rules);
     jsgraph::run(&root, &mut analyzed, &projects, &js_graph_rules);
+    rustcrate::run(&root, &mut analyzed, &rust_projects, &rust_crate_rules);
+    warnings.extend(clippy::import(&root, &cfg.clippy.reports, &mut analyzed, &clippy_rules));
+    rustcrate::apply_context(&root, &mut analyzed, &rust_projects);
     if !dep_rules.is_empty() {
         let db = cfg.deps.db.as_ref().map_or_else(|| root.join(".uncomplicated/osv.bin"), |p| root.join(p));
         match deps::run(&root, &db, &files, &mut analyzed, &dep_rules) {
@@ -441,6 +481,7 @@ pub fn run(opts: Options) -> Result<Analysis, String> {
         timings: Timings { discovery: t_disc, analysis: t_an, cpd: t_cpd, post: t_post, total: t0.elapsed() },
         js_rules: js_rules.len() + js_graph_rules.len(),
         go_rules: go_rules.len() + go_pkg_rules.len(),
+        rust_rules: rust_rules.len() + rust_crate_rules.len(),
         other_rules,
         baselined,
         cached_files,
@@ -453,12 +494,12 @@ pub fn run(opts: Options) -> Result<Analysis, String> {
 /// Drops issues of the frontends without their own suppression handling (secrets, IaC, CSS) on
 /// lines carrying a `NOSONAR` marker.
 fn drop_nosonar(src: &str, result: &mut FileResult) {
-    if !result.issues.iter().any(|i| !matches!(i.repo, Repo::Js | Repo::Go)) || !src.contains("NOSONAR") {
+    if !result.issues.iter().any(|i| !matches!(i.repo, Repo::Js | Repo::Go | Repo::Rust)) || !src.contains("NOSONAR") {
         return;
     }
     let lines: Vec<&str> = src.lines().collect();
     result.issues.retain(|i| {
-        matches!(i.repo, Repo::Js | Repo::Go)
+        matches!(i.repo, Repo::Js | Repo::Go | Repo::Rust)
             || i.loc.line == 0
             || !lines.get(i.loc.line as usize - 1).is_some_and(|l| l.contains("NOSONAR"))
     });

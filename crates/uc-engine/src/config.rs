@@ -32,6 +32,8 @@ pub const DEFAULT_TESTS: &[&str] = &[
     "**/__tests__/**",
     "**/__mocks__/**",
     "**/*_test.go",
+    "**/tests/**/*.rs",
+    "**/benches/**/*.rs",
 ];
 
 #[derive(Debug, Clone, Deserialize, Default)]
@@ -44,6 +46,10 @@ pub struct Config {
     pub ts_rules: FxHashMap<String, RuleSetting>,
     /// Overrides for Go rules (keys overlap with JS ones).
     pub go_rules: FxHashMap<String, RuleSetting>,
+    /// Overrides for Rust rules (keys overlap with JS ones).
+    pub rust_rules: FxHashMap<String, RuleSetting>,
+    /// Clippy reports to import (`cargo clippy --message-format=json`).
+    pub clippy: Clippy,
     pub cpd: Cpd,
     pub coverage: Coverage,
     pub new_code: NewCode,
@@ -52,7 +58,7 @@ pub struct Config {
     pub secrets: Secrets,
     /// Vulnerable dependency detection from lockfiles (needs `unc deps update`).
     pub deps: Deps,
-    /// Issues to drop: rule key (optionally `javascript:`/`typescript:`/`go:` prefixed, `*` for
+    /// Issues to drop: rule key (optionally `javascript:`/`typescript:`/`go:`/`rust:` prefixed, `*` for
     /// any) in files matching the globs (like `sonar.issue.ignore.multicriteria`).
     pub ignore: Vec<IssueIgnore>,
 }
@@ -69,6 +75,13 @@ impl Default for Secrets {
     fn default() -> Self {
         Self { enabled: true, other_languages: false }
     }
+}
+
+#[derive(Debug, Clone, Deserialize, Default)]
+#[serde(default, deny_unknown_fields)]
+pub struct Clippy {
+    /// Report files (JSON lines from `cargo clippy --message-format=json`); globs allowed.
+    pub reports: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
@@ -226,7 +239,8 @@ impl Config {
     }
 
     /// Rule overrides for `repo`: `[rules]` keys with a `repo:` prefix (no prefix means JS/TS),
-    /// plus `[go_rules]` for Go. (`[ts_rules]` is layered on top of JS overrides by the caller.)
+    /// plus `[go_rules]` for Go and `[rust_rules]` for Rust. (`[ts_rules]` is layered on top of JS
+    /// overrides by the caller.)
     pub fn overrides(&self, repo: uc_core::Repo) -> FxHashMap<String, RuleSetting> {
         let mut out = FxHashMap::default();
         for (k, v) in &self.rules {
@@ -243,6 +257,9 @@ impl Config {
         }
         if repo == uc_core::Repo::Go {
             out.extend(self.go_rules.clone());
+        }
+        if repo == uc_core::Repo::Rust {
+            out.extend(self.rust_rules.clone());
         }
         out
     }
@@ -275,6 +292,7 @@ impl Config {
         );
         let mut keys: Vec<_> = self.rules.iter().map(|(k, v)| format!("{k}={v:?}")).collect();
         keys.extend(self.go_rules.iter().map(|(k, v)| format!("go:{k}={v:?}")));
+        keys.extend(self.rust_rules.iter().map(|(k, v)| format!("rust:{k}={v:?}")));
         keys.extend(self.ts_rules.iter().map(|(k, v)| format!("ts:{k}={v:?}")));
         // Ignores filter issues after analysis: they don't affect cached per-file results.
         keys.sort();

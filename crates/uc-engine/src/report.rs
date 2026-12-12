@@ -82,9 +82,9 @@ pub fn render(a: &Analysis, format: Format, filter: &Filter, color: bool) -> Str
     }
 }
 
-/// Rule key as shown in text output: JS/TS and Go keys bare, others with their repository.
+/// Rule key as shown in text output: JS/TS, Go and Rust keys bare, others with their repository.
 fn display_key(m: &RuleMeta) -> String {
-    if matches!(m.repo, Repo::Js | Repo::Go) { m.key.clone() } else { rule_id(m) }
+    if matches!(m.repo, Repo::Js | Repo::Go | Repo::Rust) { m.key.clone() } else { rule_id(m) }
 }
 
 fn paint(color: bool, code: &str, s: &str) -> String {
@@ -132,11 +132,12 @@ fn text(a: &Analysis, items: &[Item<'_>], color: bool, list: bool) -> String {
     let g = |k: &str| m.get(k).copied().unwrap_or(0.0);
     let _ = writeln!(
         s,
-        "{} files ({} LOC) · {} JS/TS + {} Go + {} other rules · {} issues: {} bugs, {} vulnerabilities, {} code smells, {} security hotspots{}",
+        "{} files ({} LOC) · {} JS/TS + {} Go + {} Rust + {} other rules · {} issues: {} bugs, {} vulnerabilities, {} code smells, {} security hotspots{}",
         g("files"),
         g("ncloc"),
         a.js_rules,
         a.go_rules,
+        a.rust_rules,
         a.other_rules,
         items.len(),
         g("bugs"),
@@ -423,7 +424,7 @@ fn sonar(items: &[Item<'_>]) -> Value {
             let l = &it.issue.loc;
             json!({
                 "engineId": "uncomplicated",
-                "ruleId": if matches!(it.meta.repo, Repo::Js | Repo::Go) { it.issue.rule.clone() } else { rule_id(it.meta) },
+                "ruleId": if matches!(it.meta.repo, Repo::Js | Repo::Go | Repo::Rust) { it.issue.rule.clone() } else { rule_id(it.meta) },
                 "severity": it.meta.severity.as_str(),
                 "type": it.meta.kind.as_str(),
                 "effortMinutes": it.meta.effort.minutes(it.issue.gap),

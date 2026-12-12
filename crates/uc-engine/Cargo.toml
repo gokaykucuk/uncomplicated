@@ -8,6 +8,7 @@ license.workspace = true
 uc-core.workspace = true
 uc-js.workspace = true
 uc-go.workspace = true
+uc-rust.workspace = true
 uc-secrets.workspace = true
 uc-infra.workspace = true
 uc-css.workspace = true
